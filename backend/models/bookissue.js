@@ -1,0 +1,45 @@
+// models/Issue.js
+const mongoose = require("mongoose");
+
+const issueSchema = new mongoose.Schema({
+  studentId: {
+    type: String,
+    required: true,
+    trim: true
+  },
+
+  bookId: {
+    type: String,
+    required: true  },
+
+    issueDate: {
+    type: Date,
+    required: true  },
+
+    dueDate: {
+    type: Date,
+    required: true  },
+
+    returnDate: {
+    type: Date,
+    required: true  },
+
+  fine: {
+    type: Number,
+    required: true,
+    default: 0
+  },
+
+   status: {
+    type: String,
+    required: true,
+  },
+
+  isActive: {
+    type: Boolean,
+    default: true
+  }
+
+}, { timestamps: true });
+
+module.exports = mongoose.model("Issue", issueSchema);
