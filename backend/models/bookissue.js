@@ -42,4 +42,4 @@ const issueSchema = new mongoose.Schema({
 
 }, { timestamps: true });
 
-module.exports = mongoose.model("Issue", issueSchema);
+module.exports = mongoose.models.Issue || mongoose.model("Issue", issueSchema);
