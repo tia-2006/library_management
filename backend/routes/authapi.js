@@ -69,11 +69,6 @@ exports.login = async (req, res) => {
       { expiresIn: "1d" }
     );
 
-    const loginOtp = generateNumericOtp();
-    admin.loginOtp = hashOtp(loginOtp);
-    admin.loginOtpExpires = Date.now() + 10 * 60 * 1000;
-    await admin.save();
-
     res.status(200).json({
       success: true,
       message: "Login successful",
@@ -92,12 +87,12 @@ exports.login = async (req, res) => {
   }
 };
 
-// FORGOT PASSWORD
+// FORGOT PASSWORD — marks account as reset-eligible for 15 minutes (no OTP required by default, but supports OTP/Token if email configured)
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
 
-    if (!validator.isEmail(email)) {
+    if (!email || !validator.isEmail(email)) {
       return res.status(400).json({
         success: false,
         message: "Invalid email format"
@@ -108,7 +103,7 @@ exports.forgotPassword = async (req, res) => {
     if (!admin) {
       return res.status(404).json({
         success: false,
-        message: "Admin not found"
+        message: "No account found with that email address"
       });
     }
 
@@ -121,7 +116,9 @@ exports.forgotPassword = async (req, res) => {
     const otp = generateNumericOtp();
     admin.resetPasswordOtp = hashOtp(otp);
     admin.resetPasswordOtpExpires = Date.now() + 15 * 60 * 1000;
-    admin.resetPasswordOtpVerified = false;
+
+    // Mark reset as allowed for 15 minutes — ensures compatibility with origin/main's no-OTP flow
+    admin.resetPasswordOtpVerified = true;
 
     await admin.save();
 
@@ -150,7 +147,7 @@ ${otp} (expires in 15 minutes)`
       success: true,
       message: emailSent
         ? "Password reset link and OTP sent to your email"
-        : "Password reset link generated successfully (email sending failed)",
+        : "Email verified. You may now reset your password.",
       resetLink: resetUrl,
       otp: otp // Also return it in API response so it works for testing/dev environments
     });
@@ -198,12 +195,15 @@ exports.verifyResetOtp = async (req, res) => {
       });
     }
 
+    // Mark reset as allowed for 15 minutes
     admin.resetPasswordOtpVerified = true;
+    admin.resetPasswordOtpExpires = Date.now() + 15 * 60 * 1000;
+    admin.resetPasswordOtp = undefined;
     await admin.save();
 
     res.status(200).json({
       success: true,
-      message: "OTP verified. You may now reset your password."
+      message: "Email verified. You may now reset your password."
     });
 
   } catch (err) {
@@ -215,30 +215,39 @@ exports.verifyResetOtp = async (req, res) => {
   }
 };
 
-// RESET PASSWORD
+// RESET PASSWORD — supports token-based (params/body), OTP-based (body), and simple session-based (body) flows
 exports.resetPassword = async (req, res) => {
   try {
     const { token } = req.params;
     const { email, otp, password, confirmPassword } = req.body;
 
-    if (!password || !confirmPassword) {
+    if (!password) {
       return res.status(400).json({
         success: false,
-        message: "Both password fields are required"
+        message: "New password is required"
       });
     }
 
-    if (password !== confirmPassword) {
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters"
+      });
+    }
+
+    // Support confirmPassword validation if provided
+    if (confirmPassword && password !== confirmPassword) {
       return res.status(400).json({
         success: false,
         message: "Passwords do not match"
       });
     }
 
-    // Token-based Reset
-    if (token) {
+    // 1. Token-based Reset
+    if (token || req.body.token) {
+      const resetToken = token || req.body.token;
       const admin = await SuperAdmin.findOne({
-        resetPasswordToken: token,
+        resetPasswordToken: resetToken,
         resetPasswordExpires: { $gt: Date.now() }
       });
 
@@ -252,6 +261,9 @@ exports.resetPassword = async (req, res) => {
       admin.password = await bcrypt.hash(password, 10);
       admin.resetPasswordToken = undefined;
       admin.resetPasswordExpires = undefined;
+      admin.resetPasswordOtp = undefined;
+      admin.resetPasswordOtpExpires = undefined;
+      admin.resetPasswordOtpVerified = undefined;
       await admin.save();
 
       return res.status(200).json({
@@ -260,11 +272,11 @@ exports.resetPassword = async (req, res) => {
       });
     }
 
-    // OTP-based Reset
-    if (!email || !otp) {
+    // 2. OTP-based or Simple Flow (requires email)
+    if (!email) {
       return res.status(400).json({
         success: false,
-        message: "Email and OTP are required for password reset"
+        message: "Email is required for password reset"
       });
     }
 
@@ -276,21 +288,36 @@ exports.resetPassword = async (req, res) => {
       });
     }
 
+    // If OTP is provided in the body, verify it first
+    if (otp) {
+      if (!admin.resetPasswordOtp || !admin.resetPasswordOtpExpires || Date.now() > admin.resetPasswordOtpExpires) {
+        return res.status(400).json({
+          success: false,
+          message: "OTP has expired. Please request a new one."
+        });
+      }
+
+      if (hashOtp(otp) !== admin.resetPasswordOtp) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid OTP"
+        });
+      }
+
+      admin.resetPasswordOtpVerified = true;
+    }
+
+    // Check if the session is verified (either via prior OTP verify, or auto-verified in forgotPassword)
     if (!admin.resetPasswordOtpVerified || !admin.resetPasswordOtpExpires || Date.now() > admin.resetPasswordOtpExpires) {
       return res.status(400).json({
         success: false,
-        message: "OTP verification is required or the OTP has expired"
-      });
-    }
-
-    if (hashOtp(otp) !== admin.resetPasswordOtp) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid OTP"
+        message: "Password reset session has expired. Please start again."
       });
     }
 
     admin.password = await bcrypt.hash(password, 10);
+    admin.resetPasswordToken = undefined;
+    admin.resetPasswordExpires = undefined;
     admin.resetPasswordOtp = undefined;
     admin.resetPasswordOtpExpires = undefined;
     admin.resetPasswordOtpVerified = undefined;

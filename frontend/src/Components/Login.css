@@ -1,0 +1,195 @@
+/* Using a modern sans-serif font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f4f7f6; /* Very light gray/off-white background for the page */
+  font-family: 'Inter', sans-serif;
+  padding: 20px;
+}
+
+.login-card {
+  background-color: #ffffff; /* White background for the card as requested */
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); /* Soft, premium shadow */
+  width: 100%;
+  max-width: 400px;
+  padding: 40px;
+  transition: transform 0.3s ease;
+}
+
+.login-card:hover {
+  transform: translateY(-5px); /* Subtle hover micro-animation */
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-header h2 {
+  margin: 0;
+  color: #1a1a2e; /* Very dark navy for strong contrast */
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.login-header p {
+  margin: 8px 0 0 0;
+  color: #64748b; /* Sleek slate gray */
+  font-size: 14px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.input-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 48px 14px 44px; /* Space for both left (email/lock) and right (eye) icons */
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: all 0.2s ease;
+  outline: none;
+  background-color: #f8fafc;
+  color: #000000; /* Text color typed by user is set to black */
+}
+
+.input-group input:focus {
+  border-color: #001f3f; /* Navy blue focus */
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0, 31, 63, 0.1);
+}
+
+.input-group input::placeholder {
+  color: #94a3b8;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+  outline: none;
+}
+
+.password-toggle-btn:hover {
+  opacity: 0.7;
+}
+
+.forgot-password {
+  text-align: right;
+  margin-bottom: 24px;
+  margin-top: -8px; /* Pull it slightly closer to password input */
+}
+
+.forgot-password a {
+  color: #001f3f; /* Navy blue */
+  font-size: 13px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.forgot-password a:hover {
+  text-decoration: underline;
+  color: #003366; /* Slightly lighter navy for hover */
+}
+
+.login-button {
+  background-color: #001f3f; /* Navy blue button as requested */
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.login-button:hover {
+  background-color: #003366; /* Lighter navy on hover */
+}
+
+.login-button:active {
+  transform: scale(0.98); /* Slight click effect */
+}
+
+.login-button:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.signup-prompt {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.signup-prompt a {
+  color: #001f3f; /* Navy blue */
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.signup-prompt a:hover {
+  text-decoration: underline;
+}
+
+.message {
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.error-message {
+  background-color: #fef2f2;
+  color: #ef4444;
+  border: 1px solid #fca5a5;
+}
+
+.success-message {
+  background-color: #f0fdf4;
+  color: #22c55e;
+  border: 1px solid #86efac;
+}
