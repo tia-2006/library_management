@@ -1,7 +1,5 @@
-// models/SuperAdmin.js
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
-const crypto = require("crypto");
+
 const adminSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -20,8 +18,7 @@ const adminSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-resetPasswordToken: String,
-resetPasswordExpire: Date,
+
   isActive: {
     type: Boolean,
     default: true
@@ -57,25 +54,5 @@ resetPasswordExpire: Date,
   }
 
 }, { timestamps: true });
-
-adminSchema.methods.getResetPasswordToken = function () {
-
-  // generate token
-  const resetToken = crypto
-    .randomBytes(20)
-    .toString("hex");
-
-  // hash token and save
-  this.resetPasswordToken = crypto
-    .createHash("sha256")
-    .update(resetToken)
-    .digest("hex");
-
-  // expire in 15 mins
-  this.resetPasswordExpire =
-    Date.now() + 15 * 60 * 1000;
-
-  return resetToken;
-};
 
 module.exports = mongoose.models.Admin || mongoose.model("Admin", adminSchema);
