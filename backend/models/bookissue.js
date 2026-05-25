@@ -22,7 +22,7 @@ const issueSchema = new mongoose.Schema({
 
     returnDate: {
     type: Date,
-    required: true  },
+    required: false  },
 
   fine: {
     type: Number,
@@ -33,6 +33,7 @@ const issueSchema = new mongoose.Schema({
    status: {
     type: String,
     required: true,
+    default: "Not Returned"
   },
 
   isActive: {
