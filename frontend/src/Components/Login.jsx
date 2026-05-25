@@ -1,13 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './Login.css';
 
-const Login = () => {
+const Login = ({ onNavigateToForgot, initialSuccessMessage }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [success, setSuccess] = useState(initialSuccessMessage || '');
+
+  useEffect(() => {
+    if (initialSuccessMessage) {
+      setSuccess(initialSuccessMessage);
+      setError('');
+    }
+  }, [initialSuccessMessage]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -27,7 +34,7 @@ const Login = () => {
       let data = {};
       try {
         data = await response.json();
-      } catch (jsonErr) {}
+      } catch (jsonErr) { }
 
       if (response.ok) {
         setSuccess('Login successful!');
@@ -48,7 +55,7 @@ const Login = () => {
           <h2>Welcome Back</h2>
           <p>Please enter your details to sign in.</p>
         </div>
-        
+
         {error && <div className="message error-message">{error}</div>}
         {success && <div className="message success-message">{success}</div>}
 
@@ -58,33 +65,33 @@ const Login = () => {
               <span className="input-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
               </span>
-              <input 
-                type="email" 
-                id="email" 
-                placeholder="Email Address" 
+              <input
+                type="email"
+                id="email"
+                placeholder="Email Address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required 
+                required
               />
             </div>
           </div>
-          
+
           <div className="input-group">
             <div className="input-wrapper">
               <span className="input-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
               </span>
-              <input 
-                type={showPassword ? "text" : "password"} 
-                id="password" 
-                placeholder="Password" 
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                required 
+                required
               />
-              <button 
-                type="button" 
-                className="password-toggle-btn" 
+              <button
+                type="button"
+                className="password-toggle-btn"
                 onClick={() => setShowPassword(!showPassword)}
                 tabIndex="-1"
                 aria-label="Toggle password visibility"
@@ -99,7 +106,15 @@ const Login = () => {
           </div>
 
           <div className="forgot-password">
-            <a href="#forgot">Forgot Password?</a>
+            <a
+              href="#forgot"
+              onClick={(e) => {
+                e.preventDefault();
+                if (onNavigateToForgot) onNavigateToForgot();
+              }}
+            >
+              Forgot Password?
+            </a>
           </div>
 
           <button type="submit" className="login-button" disabled={isLoading}>
