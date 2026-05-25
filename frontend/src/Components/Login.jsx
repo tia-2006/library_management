@@ -121,10 +121,6 @@ const Login = ({ onNavigateToForgot, initialSuccessMessage }) => {
             {isLoading ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
-
-        <div className="signup-prompt">
-          <p>Don't have an account? <a href="#signup">Sign up</a></p>
-        </div>
       </div>
     </div>
   );
