@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Login from './Components/Login';
 import ForgotPassword from './Components/ForgotPassword';
 import ResetPassword from './Components/ResetPassword';
+import DashboardConsole from './Components/DashboardConsole';
 
 function App() {
   const getPageFromUrl = () => {
     const path = window.location.pathname;
     if (path.startsWith('/reset-password/')) {
       return 'reset-password';
+    }
+    // Check if token exists in localStorage
+    const savedToken = localStorage.getItem('token');
+    if (savedToken) {
+      return 'dashboard';
     }
     return 'login';
   };
@@ -23,6 +29,28 @@ function App() {
   const [page, setPage] = useState(getPageFromUrl());
   const [successMessage, setSuccessMessage] = useState('');
   const [resetToken, setResetToken] = useState(getResetTokenFromUrl());
+  const [token, setToken] = useState(localStorage.getItem('token') || '');
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem('token');
+    if (savedToken) {
+      setToken(savedToken);
+      setPage('dashboard');
+    }
+  }, []);
+
+  const handleLoginSuccess = (authToken) => {
+    localStorage.setItem('token', authToken);
+    setToken(authToken);
+    setPage('dashboard');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    setToken('');
+    setPage('login');
+  };
 
   const navigateToForgot = () => {
     setSuccessMessage('');
@@ -41,6 +69,7 @@ function App() {
         <Login
           onNavigateToForgot={navigateToForgot}
           initialSuccessMessage={successMessage}
+          onLoginSuccess={handleLoginSuccess}
         />
       )}
       {page === 'forgot-password' && (
@@ -54,9 +83,16 @@ function App() {
           onBackToLogin={navigateToLogin}
         />
       )}
+      {page === 'dashboard' && (
+        <DashboardConsole
+          token={token}
+          onLogout={handleLogout}
+        />
+      )}
     </div>
   );
 }
 
 export default App;
+
 
