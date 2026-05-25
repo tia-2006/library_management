@@ -79,6 +79,7 @@
   transition: all 0.2s ease;
   outline: none;
   background-color: #f8fafc;
+  color: #000000; /* Text color typed by user is set to black */
 }
 
 .input-group input:focus {
