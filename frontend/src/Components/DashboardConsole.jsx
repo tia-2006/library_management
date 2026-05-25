@@ -525,9 +525,9 @@ const DashboardConsole = ({ token, onLogout }) => {
 
         {/* PROFILE CHIP */}
         <div className="sidebar-profile">
-          <div className="profile-avatar">EV</div>
+          <div className="profile-avatar">NT</div>
           <div className="profile-details">
-            <span className="profile-name">Elena Vance</span>
+            <span className="profile-name">Namitha Tony</span>
             <span className="profile-role">Chief Librarian</span>
           </div>
           <button className="profile-logout-btn" onClick={onLogout} title="Sign Out">
@@ -641,7 +641,7 @@ const DashboardConsole = ({ token, onLogout }) => {
                 <div className="view-title-bar">
                   <div className="title-left">
                     <h2>System Overview</h2>
-                    <p className="subtitle">Welcome back, Elena. Here's what's happening today.</p>
+                    <p className="subtitle">Welcome back, Namitha. Here's what's happening today.</p>
                   </div>
                   <button className="btn-filter-selector">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -1208,11 +1208,11 @@ const DashboardConsole = ({ token, onLogout }) => {
                     <h3>Profile Information</h3>
                     <div className="settings-row">
                       <div className="lbl-col">Librarian Name</div>
-                      <div className="val-col font-bold">Elena Vance</div>
+                      <div className="val-col font-bold">Namitha Tony</div>
                     </div>
                     <div className="settings-row">
                       <div className="lbl-col">Email ID</div>
-                      <div className="val-col">elena@bibliotheca.org</div>
+                      <div className="val-col">namitha@bibliotheca.org</div>
                     </div>
                     <div className="settings-row">
                       <div className="lbl-col">Administrative Status</div>
