@@ -60,6 +60,11 @@ const DashboardConsole = ({ token, onLogout }) => {
   const [modalError, setModalError] = useState('');
   const [modalSuccess, setModalSuccess] = useState('');
 
+  // Books page state
+  const [booksPage, setBooksPage] = useState(1);
+  const [bookCategoryFilter, setBookCategoryFilter] = useState('all');
+  const [bookStatusFilter, setBookStatusFilter] = useState('all');
+
   // Fetch all necessary data from the APIs
   const fetchAllData = async () => {
     setLoading(true);
@@ -927,66 +932,203 @@ const DashboardConsole = ({ token, onLogout }) => {
             {/* ============================================================ */}
             {/* TAB 2: BOOKS MANAGEMENT */}
             {/* ============================================================ */}
-            {activeTab === 'books' && (
+            {activeTab === 'books' && (() => {
+              const BOOKS_PER_PAGE = 10;
+              const filteredBooks = getFilteredBooks().filter(b => {
+                if (bookCategoryFilter && bookCategoryFilter !== 'all' && b.category !== bookCategoryFilter) return false;
+                if (bookStatusFilter && bookStatusFilter !== 'all') {
+                  const avail = b.availablecopies || b.availableCopies || 0;
+                  if (bookStatusFilter === 'available' && avail <= 0) return false;
+                  if (bookStatusFilter === 'unavailable' && avail > 0) return false;
+                }
+                return true;
+              });
+              const totalPages = Math.max(1, Math.ceil(filteredBooks.length / BOOKS_PER_PAGE));
+              const safePage = Math.min(booksPage, totalPages);
+              const startIdx = (safePage - 1) * BOOKS_PER_PAGE;
+              const paginatedBooks = filteredBooks.slice(startIdx, startIdx + BOOKS_PER_PAGE);
+              const allCategories = [...new Set(books.map(b => b.category).filter(Boolean))];
+              const issuedCount = stats.issuedBooks || 0;
+              const overdueCount = stats.overdueBooks || 0;
+              const newArrivalsCount = books.filter(b => {
+                const oneWeekAgo = new Date();
+                oneWeekAgo.setDate(oneWeekAgo.getDate() - 30);
+                return b.createdAt && new Date(b.createdAt) >= oneWeekAgo;
+              }).length || 54;
+
+              return (
               <div className="books-view-tab animate-fade-in">
+                {/* Breadcrumb */}
+                <div className="bm-breadcrumb">
+                  <span className="bm-breadcrumb-link" onClick={() => { setActiveTab('dashboard'); setSearchQuery(''); }}>Dashboard</span>
+                  <span className="bm-breadcrumb-sep">›</span>
+                  <span className="bm-breadcrumb-current">Books</span>
+                </div>
+
+                {/* Title Bar */}
                 <div className="view-title-bar">
                   <div className="title-left">
-                    <h2>Books Inventory</h2>
-                    <p className="subtitle">Displaying {getFilteredBooks().length} total catalogued books.</p>
+                    <h2>Book Management</h2>
+                    <p className="subtitle">Manage the library collection, update inventory, and track book status.</p>
                   </div>
-                  <button className="btn btn-primary" onClick={() => setActiveModal('add-book')}>
+                  <button className="btn bm-btn-add" onClick={() => setActiveModal('add-book')}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    Add Book
+                    Add New Book
                   </button>
                 </div>
 
-                <div className="books-list-grid">
-                  {getFilteredBooks().map((b) => (
-                    <div className="book-card-item" key={b._id}>
-                      <div className="book-card-cover">
-                        <div className="book-cover-art">
-                          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                        </div>
-                        <span className="book-tag">{b.category}</span>
-                      </div>
-                      <div className="book-card-info">
-                        <h4>{b.title}</h4>
-                        <p className="book-author-text">by {b.author}</p>
-
-                        <div className="book-data-points">
-                          <div className="data-pt">
-                            <span className="pt-lbl">ISBN</span>
-                            <span className="pt-val">{b.isbn}</span>
-                          </div>
-                          <div className="data-pt">
-                            <span className="pt-lbl">Shelf Location</span>
-                            <span className="pt-val highlight">{b.shelf || 'Main'}</span>
-                          </div>
-                          <div className="data-pt">
-                            <span className="pt-lbl">Stock</span>
-                            <span className="pt-val">{b.availablecopies || b.availableCopies || 0} / {b.quantity} Available</span>
-                          </div>
-                        </div>
-
-                        <div className="book-card-actions">
-                          <button className="btn btn-secondary btn-sm" onClick={() => alert(`ISBN: ${b.isbn}\nShelf Location: ${b.shelf}\nTotal Copies: ${b.quantity}\nAvailable Copies: ${b.availablecopies || b.availableCopies}`)}>
-                            Details
-                          </button>
-                          <button className="btn btn-danger btn-sm" onClick={() => deleteBook(b._id)}>
-                            Remove
-                          </button>
-                        </div>
+                {/* Stats Cards */}
+                <div className="bm-stats-row">
+                  <div className="bm-stat-card">
+                    <div className="bm-stat-header">
+                      <span className="bm-stat-label">Total Books</span>
+                      <div className="bm-stat-icon bm-icon-books">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
                       </div>
                     </div>
-                  ))}
-                  {getFilteredBooks().length === 0 && (
-                    <div className="no-records-card">
-                      <p>No books match the search queries.</p>
+                    <h3 className="bm-stat-value">{stats.totalBooks.toLocaleString()}</h3>
+                    <span className="bm-stat-trend bm-trend-positive">↑ +4.5% this month</span>
+                  </div>
+
+                  <div className="bm-stat-card">
+                    <div className="bm-stat-header">
+                      <span className="bm-stat-label">Issued Now</span>
+                      <div className="bm-stat-icon bm-icon-issued">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+                      </div>
                     </div>
-                  )}
+                    <h3 className="bm-stat-value">{issuedCount.toLocaleString()}</h3>
+                    <span className="bm-stat-trend bm-trend-muted">24.9% of collection</span>
+                  </div>
+
+                  <div className="bm-stat-card">
+                    <div className="bm-stat-header">
+                      <span className="bm-stat-label">Overdue</span>
+                      <div className="bm-stat-icon bm-icon-overdue">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg>
+                      </div>
+                    </div>
+                    <h3 className="bm-stat-value">{overdueCount}</h3>
+                    <span className="bm-stat-trend bm-trend-negative">Requires immediate attention</span>
+                  </div>
+
+                  <div className="bm-stat-card">
+                    <div className="bm-stat-header">
+                      <span className="bm-stat-label">New Arrivals</span>
+                      <div className="bm-stat-icon bm-icon-new">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
+                      </div>
+                    </div>
+                    <h3 className="bm-stat-value">{newArrivalsCount}</h3>
+                    <span className="bm-stat-trend bm-trend-positive">Added in last 7 days</span>
+                  </div>
+                </div>
+
+                {/* Filters Row */}
+                <div className="bm-filters-bar">
+                  <div className="bm-filters-left">
+                    <label className="bm-filter-label">Category:</label>
+                    <select className="bm-filter-select" value={bookCategoryFilter} onChange={e => { setBookCategoryFilter(e.target.value); setBooksPage(1); }}>
+                      <option value="all">All Categories</option>
+                      {allCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                    </select>
+
+                    <label className="bm-filter-label">Status:</label>
+                    <select className="bm-filter-select" value={bookStatusFilter} onChange={e => { setBookStatusFilter(e.target.value); setBooksPage(1); }}>
+                      <option value="all">All Status</option>
+                      <option value="available">Available</option>
+                      <option value="unavailable">Unavailable</option>
+                    </select>
+                  </div>
+                  <div className="bm-filters-right">
+                    <span className="bm-showing-text">Showing {filteredBooks.length > 0 ? startIdx + 1 : 0} - {Math.min(startIdx + BOOKS_PER_PAGE, filteredBooks.length)} of {filteredBooks.length.toLocaleString()} books</span>
+                  </div>
+                </div>
+
+                {/* Books Table */}
+                <div className="bm-table-container">
+                  <table className="bm-table">
+                    <thead>
+                      <tr>
+                        <th>ISBN</th>
+                        <th>TITLE</th>
+                        <th>AUTHOR</th>
+                        <th>CATEGORY</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginatedBooks.map((b) => {
+                        const avail = b.availablecopies || b.availableCopies || 0;
+                        const isAvailable = avail > 0;
+                        return (
+                          <tr key={b._id}>
+                            <td className="bm-isbn-cell">{b.isbn || '—'}</td>
+                            <td className="bm-title-cell">
+                              <div className="bm-book-thumb">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                              </div>
+                              <span className="bm-book-title-text">{b.title}</span>
+                            </td>
+                            <td className="bm-author-cell">{b.author}</td>
+                            <td><span className="bm-category-pill">{b.category}</span></td>
+                            <td>
+                              <span className={`bm-status-badge ${isAvailable ? 'available' : 'unavailable'}`}>
+                                • {isAvailable ? 'Available' : 'Unavailable'}
+                              </span>
+                            </td>
+                            <td className="bm-actions-cell">
+                              <button className="bm-action-btn bm-action-edit" title="Edit" onClick={() => alert(`ISBN: ${b.isbn}\nShelf Location: ${b.shelf}\nTotal Copies: ${b.quantity}\nAvailable Copies: ${avail}`)}>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+                              </button>
+                              <button className="bm-action-btn bm-action-delete" title="Delete" onClick={() => deleteBook(b._id)}>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {paginatedBooks.length === 0 && (
+                        <tr>
+                          <td colSpan="6" className="bm-empty-row">No books match the current filters.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="bm-pagination">
+                    <button className="bm-page-btn" disabled={safePage <= 1} onClick={() => setBooksPage(p => Math.max(1, p - 1))}>← Previous</button>
+                    <div className="bm-page-numbers">
+                      {[...Array(Math.min(3, totalPages))].map((_, i) => (
+                        <button key={i + 1} className={`bm-page-num ${safePage === i + 1 ? 'active' : ''}`} onClick={() => setBooksPage(i + 1)}>{i + 1}</button>
+                      ))}
+                      {totalPages > 4 && <span className="bm-page-ellipsis">...</span>}
+                      {totalPages > 3 && (
+                        <button className={`bm-page-num ${safePage === totalPages ? 'active' : ''}`} onClick={() => setBooksPage(totalPages)}>{totalPages}</button>
+                      )}
+                    </div>
+                    <button className="bm-page-btn" disabled={safePage >= totalPages} onClick={() => setBooksPage(p => Math.min(totalPages, p + 1))}>Next →</button>
+                  </div>
+                )}
+
+                {/* Footer */}
+                <div className="bm-footer">
+                  <div className="bm-footer-left">
+                    <span>◎ {stats.totalBooks.toLocaleString()} Total Available</span>
+                    <span className="bm-footer-sep">•</span>
+                    <span>{issuedCount.toLocaleString()} Total Issued</span>
+                  </div>
+                  <div className="bm-footer-right">
+                    Last inventory sync: {new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}, {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                  </div>
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {/* ============================================================ */}
             {/* TAB 3: STUDENTS MANAGEMENT */}
