@@ -2,9 +2,8 @@ import React, { useState } from 'react';
 import './ForgotPassword.css';
 
 const ForgotPassword = ({ onBackToLogin }) => {
-  const [step, setStep] = useState('email'); // 'email' | 'otp' | 'reset'
+  const [step, setStep] = useState('email'); // 'email' | 'reset'
   const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -13,7 +12,7 @@ const ForgotPassword = ({ onBackToLogin }) => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const handleSendOtp = async (e) => {
+  const handleVerifyEmail = async (e) => {
     if (e) e.preventDefault();
     setIsLoading(true);
     setError('');
@@ -30,39 +29,10 @@ const ForgotPassword = ({ onBackToLogin }) => {
       try { data = await response.json(); } catch (jsonErr) {}
 
       if (response.ok) {
-        setSuccess('OTP sent successfully to your email.');
-        setStep('otp');
-      } else {
-        setError(data.message || 'Failed to send OTP. Please try again.');
-      }
-    } catch (err) {
-      setError('Cannot connect to the server. Is the backend running?');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError('');
-    setSuccess('');
-
-    try {
-      const response = await fetch('http://localhost:5000/api/auth/verify-reset-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, otp }),
-      });
-
-      let data = {};
-      try { data = await response.json(); } catch (jsonErr) {}
-
-      if (response.ok) {
-        setSuccess('OTP verified! Please set your new password.');
+        setSuccess('Email verified successfully. Please enter your new password.');
         setStep('reset');
       } else {
-        setError(data.message || 'Invalid OTP. Please try again.');
+        setError(data.message || 'Failed to verify email. Please try again.');
       }
     } catch (err) {
       setError('Cannot connect to the server. Is the backend running?');
@@ -91,7 +61,7 @@ const ForgotPassword = ({ onBackToLogin }) => {
       const response = await fetch('http://localhost:5000/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, otp, password: newPassword }),
+        body: JSON.stringify({ email, password: newPassword }),
       });
 
       let data = {};
@@ -124,8 +94,7 @@ const ForgotPassword = ({ onBackToLogin }) => {
   );
 
   const stepTitles = {
-    email: { title: 'Forgot Password', subtitle: 'Enter your email to receive a one-time reset code.' },
-    otp: { title: 'Verify OTP', subtitle: `We've sent a 6-digit code to ${email}. Please check your inbox.` },
+    email: { title: 'Forgot Password', subtitle: 'Enter your email to verify your account.' },
     reset: { title: 'New Password', subtitle: 'Create a strong new password for your account.' },
   };
 
@@ -135,16 +104,16 @@ const ForgotPassword = ({ onBackToLogin }) => {
 
         {/* Step indicator */}
         <div className="fp-steps">
-          {['email', 'otp', 'reset'].map((s, i) => (
+          {['email', 'reset'].map((s, i) => (
             <React.Fragment key={s}>
-              <div className={`fp-step-dot ${step === s ? 'active' : (['otp', 'reset'].indexOf(step) > ['otp', 'reset'].indexOf(s) || (step === 'otp' && i === 0) || (step === 'reset')) && i < ['email', 'otp', 'reset'].indexOf(step) ? 'done' : ''}`}>
-                {i < ['email', 'otp', 'reset'].indexOf(step) ? (
+              <div className={`fp-step-dot ${step === s ? 'active' : (step === 'reset' && i === 0) ? 'done' : ''}`}>
+                {step === 'reset' && i === 0 ? (
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
                 ) : i + 1}
               </div>
-              {i < 2 && <div className={`fp-step-line ${['email', 'otp', 'reset'].indexOf(step) > i ? 'done' : ''}`}></div>}
+              {i < 1 && <div className={`fp-step-line ${step === 'reset' ? 'done' : ''}`}></div>}
             </React.Fragment>
           ))}
         </div>
@@ -159,7 +128,7 @@ const ForgotPassword = ({ onBackToLogin }) => {
 
         {/* Step 1: Email */}
         {step === 'email' && (
-          <form className="fp-form" onSubmit={handleSendOtp}>
+          <form className="fp-form" onSubmit={handleVerifyEmail}>
             <div className="fp-input-group">
               <div className="fp-input-wrapper">
                 <span className="fp-input-icon">
@@ -179,38 +148,7 @@ const ForgotPassword = ({ onBackToLogin }) => {
               </div>
             </div>
             <button type="submit" className="fp-button" disabled={isLoading}>
-              {isLoading ? 'Sending OTP...' : 'Send Reset Code'}
-            </button>
-          </form>
-        )}
-
-        {/* Step 2: OTP */}
-        {step === 'otp' && (
-          <form className="fp-form" onSubmit={handleVerifyOtp}>
-            <div className="fp-input-group">
-              <div className="fp-input-wrapper fp-otp-wrapper">
-                <span className="fp-input-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                  </svg>
-                </span>
-                <input
-                  type="text"
-                  id="fp-otp"
-                  placeholder="Enter 6-digit OTP"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  maxLength={6}
-                  required
-                />
-              </div>
-            </div>
-            <button type="submit" className="fp-button" disabled={isLoading}>
-              {isLoading ? 'Verifying...' : 'Verify OTP'}
-            </button>
-            <button type="button" className="fp-resend-btn" onClick={handleSendOtp} disabled={isLoading}>
-              Didn't receive the code? <span>Resend OTP</span>
+              {isLoading ? 'Verifying...' : 'Verify Email'}
             </button>
           </form>
         )}
