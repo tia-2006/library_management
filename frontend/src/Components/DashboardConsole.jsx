@@ -6,6 +6,7 @@ const API_BASE = 'http://localhost:5000/api';
 const DashboardConsole = ({ token, onLogout }) => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [stats, setStats] = useState({
     totalStudents: 0,
     totalBooks: 0,
@@ -566,8 +567,11 @@ const DashboardConsole = ({ token, onLogout }) => {
 
   return (
     <div className="dashboard-container">
+      {/* SIDEBAR BACKDROP */}
+      <div className={`sidebar-backdrop ${isSidebarOpen ? 'show' : ''}`} onClick={() => setIsSidebarOpen(false)}></div>
+
       {/* SIDEBAR NAVIGATION */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-brand">
           <div className="brand-logo-container">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="brand-icon">
@@ -579,45 +583,51 @@ const DashboardConsole = ({ token, onLogout }) => {
             <h1>Bibliotheca</h1>
             <span className="brand-subtitle">Admin Console</span>
           </div>
+          <button className="mobile-sidebar-close-btn" onClick={() => setIsSidebarOpen(false)} title="Close Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
         <nav className="sidebar-menu">
-          <button className={`menu-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => { setActiveTab('dashboard'); setSearchQuery(''); }}>
+          <button className={`menu-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => { setActiveTab('dashboard'); setSearchQuery(''); setIsSidebarOpen(false); }}>
             <span className="menu-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
             </span>
             Dashboard
           </button>
 
-          <button className={`menu-item ${activeTab === 'books' ? 'active' : ''}`} onClick={() => { setActiveTab('books'); setSearchQuery(''); }}>
+          <button className={`menu-item ${activeTab === 'books' ? 'active' : ''}`} onClick={() => { setActiveTab('books'); setSearchQuery(''); setIsSidebarOpen(false); }}>
             <span className="menu-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
             </span>
             Books
           </button>
 
-          <button className={`menu-item ${activeTab === 'students' ? 'active' : ''}`} onClick={() => { setActiveTab('students'); setSearchQuery(''); }}>
+          <button className={`menu-item ${activeTab === 'students' ? 'active' : ''}`} onClick={() => { setActiveTab('students'); setSearchQuery(''); setIsSidebarOpen(false); }}>
             <span className="menu-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
             </span>
             Students
           </button>
 
-          <button className={`menu-item ${activeTab === 'transactions' ? 'active' : ''}`} onClick={() => { setActiveTab('transactions'); setSearchQuery(''); }}>
+          <button className={`menu-item ${activeTab === 'transactions' ? 'active' : ''}`} onClick={() => { setActiveTab('transactions'); setSearchQuery(''); setIsSidebarOpen(false); }}>
             <span className="menu-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
             </span>
             Transactions
           </button>
 
-          <button className={`menu-item ${activeTab === 'reports' ? 'active' : ''}`} onClick={() => { setActiveTab('reports'); setSearchQuery(''); }}>
+          <button className={`menu-item ${activeTab === 'reports' ? 'active' : ''}`} onClick={() => { setActiveTab('reports'); setSearchQuery(''); setIsSidebarOpen(false); }}>
             <span className="menu-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
             </span>
             Reports
           </button>
 
-          <button className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => { setActiveTab('settings'); setSearchQuery(''); }}>
+          <button className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => { setActiveTab('settings'); setSearchQuery(''); setIsSidebarOpen(false); }}>
             <span className="menu-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
             </span>
@@ -642,6 +652,24 @@ const DashboardConsole = ({ token, onLogout }) => {
       <main className="main-content">
         {/* HEADER BAR */}
         <header className="header-bar">
+          <div className="header-left">
+            <button className="mobile-menu-toggle-btn" onClick={() => setIsSidebarOpen(true)} title="Open Menu">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <div className="mobile-brand-logo">
+              <div className="brand-logo-container small">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="brand-icon">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </div>
+              <span className="mobile-brand-title">Bibliotheca</span>
+            </div>
+          </div>
 
 
           <div className="header-actions">
@@ -685,9 +713,9 @@ const DashboardConsole = ({ token, onLogout }) => {
 
             {/* New Entry Button */}
             <div className="new-entry-dropdown-wrapper">
-              <button className="btn btn-primary btn-new-entry" onClick={() => setShowNewEntryMenu(!showNewEntryMenu)}>
+              <button className="btn btn-primary btn-new-entry" onClick={() => setShowNewEntryMenu(!showNewEntryMenu)} title="New Entry">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                New Entry
+                <span className="btn-text">New Entry</span>
               </button>
 
               {showNewEntryMenu && (
@@ -1036,188 +1064,188 @@ const DashboardConsole = ({ token, onLogout }) => {
               }).length || 54;
 
               return (
-              <div className="books-view-tab animate-fade-in">
-                {/* Breadcrumb */}
-                <div className="bm-breadcrumb">
-                  <span className="bm-breadcrumb-link" onClick={() => { setActiveTab('dashboard'); setSearchQuery(''); }}>Dashboard</span>
-                  <span className="bm-breadcrumb-sep">›</span>
-                  <span className="bm-breadcrumb-current">Books</span>
-                </div>
-
-                {/* Title Bar */}
-                <div className="view-title-bar">
-                  <div className="title-left">
-                    <h2>Book Management</h2>
-                    <p className="subtitle">Manage the library collection, update inventory, and track book status.</p>
+                <div className="books-view-tab animate-fade-in">
+                  {/* Breadcrumb */}
+                  <div className="bm-breadcrumb">
+                    <span className="bm-breadcrumb-link" onClick={() => { setActiveTab('dashboard'); setSearchQuery(''); }}>Dashboard</span>
+                    <span className="bm-breadcrumb-sep">›</span>
+                    <span className="bm-breadcrumb-current">Books</span>
                   </div>
-                  <button className="btn bm-btn-add" onClick={() => setActiveModal('add-book')}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    Add New Book
-                  </button>
-                </div>
 
-                {/* Stats Cards */}
-                <div className="bm-stats-row">
-                  <div className="bm-stat-card">
-                    <div className="bm-stat-header">
-                      <span className="bm-stat-label">Total Books</span>
-                      <div className="bm-stat-icon bm-icon-books">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
-                      </div>
+                  {/* Title Bar */}
+                  <div className="view-title-bar">
+                    <div className="title-left">
+                      <h2>Book Management</h2>
+                      <p className="subtitle">Manage the library collection, update inventory, and track book status.</p>
                     </div>
-                    <h3 className="bm-stat-value">{stats.totalBooks.toLocaleString()}</h3>
-                    <span className="bm-stat-trend bm-trend-positive">↑ +4.5% this month</span>
+                    <button className="btn bm-btn-add" onClick={() => setActiveModal('add-book')}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      Add New Book
+                    </button>
                   </div>
 
-                  <div className="bm-stat-card">
-                    <div className="bm-stat-header">
-                      <span className="bm-stat-label">Issued Now</span>
-                      <div className="bm-stat-icon bm-icon-issued">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+                  {/* Stats Cards */}
+                  <div className="bm-stats-row">
+                    <div className="bm-stat-card">
+                      <div className="bm-stat-header">
+                        <span className="bm-stat-label">Total Books</span>
+                        <div className="bm-stat-icon bm-icon-books">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                        </div>
                       </div>
+                      <h3 className="bm-stat-value">{stats.totalBooks.toLocaleString()}</h3>
+                      <span className="bm-stat-trend bm-trend-positive">↑ +4.5% this month</span>
                     </div>
-                    <h3 className="bm-stat-value">{issuedCount.toLocaleString()}</h3>
-                    <span className="bm-stat-trend bm-trend-muted">24.9% of collection</span>
-                  </div>
 
-                  <div className="bm-stat-card">
-                    <div className="bm-stat-header">
-                      <span className="bm-stat-label">Overdue</span>
-                      <div className="bm-stat-icon bm-icon-overdue">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg>
+                    <div className="bm-stat-card">
+                      <div className="bm-stat-header">
+                        <span className="bm-stat-label">Issued Now</span>
+                        <div className="bm-stat-icon bm-icon-issued">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+                        </div>
                       </div>
+                      <h3 className="bm-stat-value">{issuedCount.toLocaleString()}</h3>
+                      <span className="bm-stat-trend bm-trend-muted">24.9% of collection</span>
                     </div>
-                    <h3 className="bm-stat-value">{overdueCount}</h3>
-                    <span className="bm-stat-trend bm-trend-negative">Requires immediate attention</span>
-                  </div>
 
-                  <div className="bm-stat-card">
-                    <div className="bm-stat-header">
-                      <span className="bm-stat-label">New Arrivals</span>
-                      <div className="bm-stat-icon bm-icon-new">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
+                    <div className="bm-stat-card">
+                      <div className="bm-stat-header">
+                        <span className="bm-stat-label">Overdue</span>
+                        <div className="bm-stat-icon bm-icon-overdue">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg>
+                        </div>
                       </div>
+                      <h3 className="bm-stat-value">{overdueCount}</h3>
+                      <span className="bm-stat-trend bm-trend-negative">Requires immediate attention</span>
                     </div>
-                    <h3 className="bm-stat-value">{newArrivalsCount}</h3>
-                    <span className="bm-stat-trend bm-trend-positive">Added in last 7 days</span>
-                  </div>
-                </div>
 
-                {/* Filters Row */}
-                <div className="bm-filters-bar">
-                  <div className="bm-filters-left">
-                    <label className="bm-filter-label">Category:</label>
-                    <select className="bm-filter-select" value={bookCategoryFilter} onChange={e => { setBookCategoryFilter(e.target.value); setBooksPage(1); }}>
-                      <option value="all">All Categories</option>
-                      {allCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
-                    </select>
-
-                    <label className="bm-filter-label">Status:</label>
-                    <select className="bm-filter-select" value={bookStatusFilter} onChange={e => { setBookStatusFilter(e.target.value); setBooksPage(1); }}>
-                      <option value="all">All Status</option>
-                      <option value="available">Available</option>
-                      <option value="unavailable">Unavailable</option>
-                    </select>
+                    <div className="bm-stat-card">
+                      <div className="bm-stat-header">
+                        <span className="bm-stat-label">New Arrivals</span>
+                        <div className="bm-stat-icon bm-icon-new">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
+                        </div>
+                      </div>
+                      <h3 className="bm-stat-value">{newArrivalsCount}</h3>
+                      <span className="bm-stat-trend bm-trend-positive">Added in last 7 days</span>
+                    </div>
                   </div>
-                  <div className="bm-filters-right">
-                    <span className="bm-showing-text">Showing {filteredBooks.length > 0 ? startIdx + 1 : 0} - {Math.min(startIdx + BOOKS_PER_PAGE, filteredBooks.length)} of {filteredBooks.length.toLocaleString()} books</span>
-                  </div>
-                </div>
 
-                {/* Books Table */}
-                <div className="bm-table-container">
-                  <table className="bm-table">
-                    <thead>
-                      <tr>
-                        <th>ISBN</th>
-                        <th>TITLE</th>
-                        <th>AUTHOR</th>
-                        <th>CATEGORY</th>
-                        <th>STATUS</th>
-                        <th>ACTIONS</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {paginatedBooks.map((b) => {
-                        const avail = b.availablecopies || b.availableCopies || 0;
-                        const isAvailable = avail > 0;
-                        return (
-                          <tr key={b._id}>
-                            <td className="bm-isbn-cell">{b.isbn || '—'}</td>
-                            <td className="bm-title-cell">
-                              <div className="bm-book-thumb">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
-                              </div>
-                              <span className="bm-book-title-text">{b.title}</span>
-                            </td>
-                            <td className="bm-author-cell">{b.author}</td>
-                            <td><span className="bm-category-pill">{b.category}</span></td>
-                            <td>
-                              <span className={`bm-status-badge ${isAvailable ? 'available' : 'unavailable'}`}>
-                                • {isAvailable ? 'Available' : 'Unavailable'}
-                              </span>
-                            </td>
-                            <td className="bm-actions-cell">
-                              <button className="bm-action-btn bm-action-edit" title="Edit" onClick={() => {
-                                setEditingBook({
-                                  _id: b._id,
-                                  title: b.title || '',
-                                  author: b.author || '',
-                                  category: b.category || 'Computer Science',
-                                  isbn: b.isbn || '',
-                                  quantity: b.quantity || 1,
-                                  availablecopies: b.availablecopies || b.availableCopies || 0,
-                                  shelf: b.shelf || '',
-                                });
-                                setActiveModal('edit-book');
-                              }}>
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
-                              </button>
-                              <button className="bm-action-btn bm-action-delete" title="Delete" onClick={() => deleteBook(b._id)}>
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                      {paginatedBooks.length === 0 && (
+                  {/* Filters Row */}
+                  <div className="bm-filters-bar">
+                    <div className="bm-filters-left">
+                      <label className="bm-filter-label">Category:</label>
+                      <select className="bm-filter-select" value={bookCategoryFilter} onChange={e => { setBookCategoryFilter(e.target.value); setBooksPage(1); }}>
+                        <option value="all">All Categories</option>
+                        {allCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                      </select>
+
+                      <label className="bm-filter-label">Status:</label>
+                      <select className="bm-filter-select" value={bookStatusFilter} onChange={e => { setBookStatusFilter(e.target.value); setBooksPage(1); }}>
+                        <option value="all">All Status</option>
+                        <option value="available">Available</option>
+                        <option value="unavailable">Unavailable</option>
+                      </select>
+                    </div>
+                    <div className="bm-filters-right">
+                      <span className="bm-showing-text">Showing {filteredBooks.length > 0 ? startIdx + 1 : 0} - {Math.min(startIdx + BOOKS_PER_PAGE, filteredBooks.length)} of {filteredBooks.length.toLocaleString()} books</span>
+                    </div>
+                  </div>
+
+                  {/* Books Table */}
+                  <div className="bm-table-container">
+                    <table className="bm-table">
+                      <thead>
                         <tr>
-                          <td colSpan="6" className="bm-empty-row">No books match the current filters.</td>
+                          <th>ISBN</th>
+                          <th>TITLE</th>
+                          <th>AUTHOR</th>
+                          <th>CATEGORY</th>
+                          <th>STATUS</th>
+                          <th>ACTIONS</th>
                         </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {paginatedBooks.map((b) => {
+                          const avail = b.availablecopies || b.availableCopies || 0;
+                          const isAvailable = avail > 0;
+                          return (
+                            <tr key={b._id}>
+                              <td className="bm-isbn-cell">{b.isbn || '—'}</td>
+                              <td className="bm-title-cell">
+                                <div className="bm-book-thumb">
+                                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+                                </div>
+                                <span className="bm-book-title-text">{b.title}</span>
+                              </td>
+                              <td className="bm-author-cell">{b.author}</td>
+                              <td><span className="bm-category-pill">{b.category}</span></td>
+                              <td>
+                                <span className={`bm-status-badge ${isAvailable ? 'available' : 'unavailable'}`}>
+                                  • {isAvailable ? 'Available' : 'Unavailable'}
+                                </span>
+                              </td>
+                              <td className="bm-actions-cell">
+                                <button className="bm-action-btn bm-action-edit" title="Edit" onClick={() => {
+                                  setEditingBook({
+                                    _id: b._id,
+                                    title: b.title || '',
+                                    author: b.author || '',
+                                    category: b.category || 'Computer Science',
+                                    isbn: b.isbn || '',
+                                    quantity: b.quantity || 1,
+                                    availablecopies: b.availablecopies || b.availableCopies || 0,
+                                    shelf: b.shelf || '',
+                                  });
+                                  setActiveModal('edit-book');
+                                }}>
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+                                </button>
+                                <button className="bm-action-btn bm-action-delete" title="Delete" onClick={() => deleteBook(b._id)}>
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        {paginatedBooks.length === 0 && (
+                          <tr>
+                            <td colSpan="6" className="bm-empty-row">No books match the current filters.</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
 
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="bm-pagination">
-                    <button className="bm-page-btn" disabled={safePage <= 1} onClick={() => setBooksPage(p => Math.max(1, p - 1))}>← Previous</button>
-                    <div className="bm-page-numbers">
-                      {[...Array(Math.min(3, totalPages))].map((_, i) => (
-                        <button key={i + 1} className={`bm-page-num ${safePage === i + 1 ? 'active' : ''}`} onClick={() => setBooksPage(i + 1)}>{i + 1}</button>
-                      ))}
-                      {totalPages > 4 && <span className="bm-page-ellipsis">...</span>}
-                      {totalPages > 3 && (
-                        <button className={`bm-page-num ${safePage === totalPages ? 'active' : ''}`} onClick={() => setBooksPage(totalPages)}>{totalPages}</button>
-                      )}
+                  {/* Pagination */}
+                  {totalPages > 1 && (
+                    <div className="bm-pagination">
+                      <button className="bm-page-btn" disabled={safePage <= 1} onClick={() => setBooksPage(p => Math.max(1, p - 1))}>← Previous</button>
+                      <div className="bm-page-numbers">
+                        {[...Array(Math.min(3, totalPages))].map((_, i) => (
+                          <button key={i + 1} className={`bm-page-num ${safePage === i + 1 ? 'active' : ''}`} onClick={() => setBooksPage(i + 1)}>{i + 1}</button>
+                        ))}
+                        {totalPages > 4 && <span className="bm-page-ellipsis">...</span>}
+                        {totalPages > 3 && (
+                          <button className={`bm-page-num ${safePage === totalPages ? 'active' : ''}`} onClick={() => setBooksPage(totalPages)}>{totalPages}</button>
+                        )}
+                      </div>
+                      <button className="bm-page-btn" disabled={safePage >= totalPages} onClick={() => setBooksPage(p => Math.min(totalPages, p + 1))}>Next →</button>
                     </div>
-                    <button className="bm-page-btn" disabled={safePage >= totalPages} onClick={() => setBooksPage(p => Math.min(totalPages, p + 1))}>Next →</button>
-                  </div>
-                )}
+                  )}
 
-                {/* Footer */}
-                <div className="bm-footer">
-                  <div className="bm-footer-left">
-                    <span>◎ {stats.totalBooks.toLocaleString()} Total Available</span>
-                    <span className="bm-footer-sep">•</span>
-                    <span>{issuedCount.toLocaleString()} Total Issued</span>
-                  </div>
-                  <div className="bm-footer-right">
-                    Last inventory sync: {new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}, {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                  {/* Footer */}
+                  <div className="bm-footer">
+                    <div className="bm-footer-left">
+                      <span>◎ {stats.totalBooks.toLocaleString()} Total Available</span>
+                      <span className="bm-footer-sep">•</span>
+                      <span>{issuedCount.toLocaleString()} Total Issued</span>
+                    </div>
+                    <div className="bm-footer-right">
+                      Last inventory sync: {new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}, {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                    </div>
                   </div>
                 </div>
-              </div>
               );
             })()}
 
@@ -1256,7 +1284,7 @@ const DashboardConsole = ({ token, onLogout }) => {
                           <td className="tx-id font-bold">{s.admissionNo}</td>
                           <td className="student-profile-cell">
                             <div className="student-avatar-initials">
-                              {s.name ? s.name.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase() : 'ST'}
+                              {s.name ? s.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'ST'}
                             </div>
                             <span className="student-name-text">{s.name}</span>
                           </td>
@@ -1410,7 +1438,7 @@ const DashboardConsole = ({ token, onLogout }) => {
                       <div className="progress-item">
                         <div className="item-labels">
                           <span>Computer Science Shelf</span>
-                          <span>{books.filter(b=>b.category==='Computer Science').reduce((sum, b)=>sum + (b.availablecopies||b.availableCopies||0), 0)} Available</span>
+                          <span>{books.filter(b => b.category === 'Computer Science').reduce((sum, b) => sum + (b.availablecopies || b.availableCopies || 0), 0)} Available</span>
                         </div>
                         <div className="progress-bar-bg">
                           <div className="progress-bar-fill indigo" style={{ width: '80%' }}></div>
@@ -1420,7 +1448,7 @@ const DashboardConsole = ({ token, onLogout }) => {
                       <div className="progress-item">
                         <div className="item-labels">
                           <span>Fiction / Novels Shelf</span>
-                          <span>{books.filter(b=>b.category==='Fiction').reduce((sum, b)=>sum + (b.availablecopies||b.availableCopies||0), 0)} Available</span>
+                          <span>{books.filter(b => b.category === 'Fiction').reduce((sum, b) => sum + (b.availablecopies || b.availableCopies || 0), 0)} Available</span>
                         </div>
                         <div className="progress-bar-bg">
                           <div className="progress-bar-fill green" style={{ width: '55%' }}></div>
@@ -1430,7 +1458,7 @@ const DashboardConsole = ({ token, onLogout }) => {
                       <div className="progress-item">
                         <div className="item-labels">
                           <span>Philosophy & Science Shelf</span>
-                          <span>{books.filter(b=>b.category==='Philosophy').reduce((sum, b)=>sum + (b.availablecopies||b.availableCopies||0), 0)} Available</span>
+                          <span>{books.filter(b => b.category === 'Philosophy').reduce((sum, b) => sum + (b.availablecopies || b.availableCopies || 0), 0)} Available</span>
                         </div>
                         <div className="progress-bar-bg">
                           <div className="progress-bar-fill blue" style={{ width: '40%' }}></div>
@@ -1958,7 +1986,7 @@ const DashboardConsole = ({ token, onLogout }) => {
                   <option value="">-- Choose Book --</option>
                   {books.map(b => (
                     <option key={b._id} value={b._id} disabled={(b.availablecopies || b.availableCopies || 0) < 1}>
-                      {b.title} { (b.availablecopies || b.availableCopies || 0) < 1 ? '[OUT OF STOCK]' : `[Shelf: ${b.shelf}]` }
+                      {b.title} {(b.availablecopies || b.availableCopies || 0) < 1 ? '[OUT OF STOCK]' : `[Shelf: ${b.shelf}]`}
                     </option>
                   ))}
                 </select>

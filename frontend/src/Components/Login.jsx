@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './Login.css';
 
-const Login = ({ onNavigateToForgot, initialSuccessMessage, onLoginSuccess }) => {
+const Login = ({ onNavigateToForgot, initialSuccessMessage, onLoginSuccess, onBackToHome }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -128,6 +128,16 @@ const Login = ({ onNavigateToForgot, initialSuccessMessage, onLoginSuccess }) =>
           <button type="submit" className="login-button" disabled={isLoading}>
             {isLoading ? 'Signing In...' : 'Sign In'}
           </button>
+
+          {onBackToHome && (
+            <button 
+              type="button" 
+              className="back-to-home-btn"
+              onClick={onBackToHome}
+            >
+              ← Back to Homepage
+            </button>
+          )}
         </form>
       </div>
     </div>

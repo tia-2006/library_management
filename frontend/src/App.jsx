@@ -3,6 +3,7 @@ import Login from './Components/Login';
 import ForgotPassword from './Components/ForgotPassword';
 import ResetPassword from './Components/ResetPassword';
 import DashboardConsole from './Components/DashboardConsole';
+import LandingPage from './Components/LandingPage';
 
 function App() {
   const getPageFromUrl = () => {
@@ -15,7 +16,7 @@ function App() {
     if (savedToken) {
       return 'dashboard';
     }
-    return 'login';
+    return 'landing';
   };
 
   const getResetTokenFromUrl = () => {
@@ -49,7 +50,7 @@ function App() {
     localStorage.removeItem('token');
     localStorage.removeItem('role');
     setToken('');
-    setPage('login');
+    setPage('landing');
   };
 
   const navigateToForgot = () => {
@@ -63,13 +64,24 @@ function App() {
     setResetToken('');
   };
 
+  const navigateToLanding = () => {
+    setPage('landing');
+  };
+
   return (
     <div>
+      {page === 'landing' && (
+        <LandingPage
+          onNavigateToLogin={() => setPage(token ? 'dashboard' : 'login')}
+          isLoggedIn={!!token}
+        />
+      )}
       {page === 'login' && (
         <Login
           onNavigateToForgot={navigateToForgot}
           initialSuccessMessage={successMessage}
           onLoginSuccess={handleLoginSuccess}
+          onBackToHome={navigateToLanding}
         />
       )}
       {page === 'forgot-password' && (
