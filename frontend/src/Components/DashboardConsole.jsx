@@ -41,6 +41,9 @@ const DashboardConsole = ({ token, onLogout }) => {
     shelf: '',
   });
 
+  const [editingBook, setEditingBook] = useState(null);
+  const [editingStudent, setEditingStudent] = useState(null);
+
   const [studentForm, setStudentForm] = useState({
     name: '',
     email: '',
@@ -239,6 +242,99 @@ const DashboardConsole = ({ token, onLogout }) => {
       setStats(prev => ({ ...prev, totalBooks: prev.totalBooks + 1 }));
       setModalSuccess('Book added successfully (Local Mode)!');
       setTimeout(() => setActiveModal(null), 1000);
+    }
+  };
+
+  const handleEditBook = async (e) => {
+    e.preventDefault();
+    setModalError('');
+    setModalSuccess('');
+    try {
+      const payload = {
+        title: editingBook.title,
+        author: editingBook.author,
+        category: editingBook.category,
+        isbn: editingBook.isbn,
+        quantity: Number(editingBook.quantity),
+        availablecopies: Number(editingBook.availablecopies),
+        shelf: editingBook.shelf,
+      };
+
+      const response = await fetch(`${API_BASE}/books/${editingBook._id}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setModalSuccess('Book updated successfully!');
+        fetchAllData();
+        setTimeout(() => {
+          setActiveModal(null);
+          setEditingBook(null);
+        }, 1000);
+      } else {
+        setModalError(data.message || 'Failed to update book');
+      }
+    } catch (err) {
+      setModalError('Network error updating book. Updating local cache instead.');
+      setBooks(prev => prev.map(b => b._id === editingBook._id ? { ...editingBook } : b));
+      setModalSuccess('Book updated successfully (Local Mode)!');
+      setTimeout(() => {
+        setActiveModal(null);
+        setEditingBook(null);
+      }, 1000);
+    }
+  };
+
+  const handleEditStudent = async (e) => {
+    e.preventDefault();
+    setModalError('');
+    setModalSuccess('');
+    try {
+      const payload = {
+        name: editingStudent.name,
+        email: editingStudent.email,
+        phone: Number(editingStudent.phone),
+        department: editingStudent.department,
+        year: Number(editingStudent.year),
+        admissionNo: editingStudent.admissionNo,
+      };
+
+      const response = await fetch(`${API_BASE}/students/${editingStudent._id}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setModalSuccess('Student updated successfully!');
+        fetchAllData();
+        setTimeout(() => {
+          setActiveModal(null);
+          setEditingStudent(null);
+        }, 1000);
+      } else {
+        setModalError(data.message || 'Failed to update student');
+      }
+    } catch (err) {
+      setModalError('Network error updating student. Updating local cache instead.');
+      setStudents(prev => prev.map(s => s._id === editingStudent._id ? { ...editingStudent } : s));
+      setModalSuccess('Student updated successfully (Local Mode)!');
+      setTimeout(() => {
+        setActiveModal(null);
+        setEditingStudent(null);
+      }, 1000);
     }
   };
 
@@ -546,25 +642,7 @@ const DashboardConsole = ({ token, onLogout }) => {
       <main className="main-content">
         {/* HEADER BAR */}
         <header className="header-bar">
-          <div className="header-search">
-            <span className="search-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            </span>
-            <input
-              type="text"
-              placeholder={
-                activeTab === 'books'
-                  ? 'Search books by title, author, ISBN...'
-                  : activeTab === 'students'
-                  ? 'Search students by name, email, admission #...'
-                  : activeTab === 'transactions'
-                  ? 'Search transactions by ID, title, name...'
-                  : 'Search books, students, or ISBN...'
-              }
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+
 
           <div className="header-actions">
             {/* Notification Center */}
@@ -1080,7 +1158,19 @@ const DashboardConsole = ({ token, onLogout }) => {
                               </span>
                             </td>
                             <td className="bm-actions-cell">
-                              <button className="bm-action-btn bm-action-edit" title="Edit" onClick={() => alert(`ISBN: ${b.isbn}\nShelf Location: ${b.shelf}\nTotal Copies: ${b.quantity}\nAvailable Copies: ${avail}`)}>
+                              <button className="bm-action-btn bm-action-edit" title="Edit" onClick={() => {
+                                setEditingBook({
+                                  _id: b._id,
+                                  title: b.title || '',
+                                  author: b.author || '',
+                                  category: b.category || 'Computer Science',
+                                  isbn: b.isbn || '',
+                                  quantity: b.quantity || 1,
+                                  availablecopies: b.availablecopies || b.availableCopies || 0,
+                                  shelf: b.shelf || '',
+                                });
+                                setActiveModal('edit-book');
+                              }}>
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
                               </button>
                               <button className="bm-action-btn bm-action-delete" title="Delete" onClick={() => deleteBook(b._id)}>
@@ -1176,9 +1266,23 @@ const DashboardConsole = ({ token, onLogout }) => {
                             <span className="dept-pill">{s.department}</span>
                           </td>
                           <td>Year {s.year}</td>
-                          <td>
-                            <button className="btn btn-danger btn-sm" onClick={() => deleteStudent(s._id)}>
-                              Remove
+                          <td className="bm-actions-cell">
+                            <button className="bm-action-btn bm-action-edit" title="Edit" onClick={() => {
+                              setEditingStudent({
+                                _id: s._id,
+                                name: s.name || '',
+                                email: s.email || '',
+                                phone: s.phone || '',
+                                department: s.department || 'Computer Science',
+                                year: s.year || 1,
+                                admissionNo: s.admissionNo || '',
+                              });
+                              setActiveModal('edit-student');
+                            }}>
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+                            </button>
+                            <button className="bm-action-btn bm-action-delete" title="Remove" onClick={() => deleteStudent(s._id)}>
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
                             </button>
                           </td>
                         </tr>
@@ -1502,6 +1606,118 @@ const DashboardConsole = ({ token, onLogout }) => {
       )}
 
       {/* ============================================================ */}
+      {/* MODAL: EDIT BOOK */}
+      {/* ============================================================ */}
+      {activeModal === 'edit-book' && editingBook && (
+        <div className="modal-overlay">
+          <div className="modal-content animate-slide-up">
+            <div className="modal-header">
+              <h3>Edit Book Details</h3>
+              <button className="close-modal-btn" onClick={() => { setActiveModal(null); setEditingBook(null); }}>&times;</button>
+            </div>
+            <form onSubmit={handleEditBook}>
+              {modalError && <div className="modal-feedback error">{modalError}</div>}
+              {modalSuccess && <div className="modal-feedback success">{modalSuccess}</div>}
+
+              <div className="form-group">
+                <label htmlFor="edit-b-title">Book Title</label>
+                <input
+                  type="text"
+                  id="edit-b-title"
+                  required
+                  value={editingBook.title}
+                  onChange={(e) => setEditingBook({ ...editingBook, title: e.target.value })}
+                  placeholder="e.g. Clean Code"
+                />
+              </div>
+
+              <div className="form-group-row">
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-b-author">Author Name</label>
+                  <input
+                    type="text"
+                    id="edit-b-author"
+                    required
+                    value={editingBook.author}
+                    onChange={(e) => setEditingBook({ ...editingBook, author: e.target.value })}
+                    placeholder="e.g. Robert C. Martin"
+                  />
+                </div>
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-b-category">Category</label>
+                  <select
+                    id="edit-b-category"
+                    value={editingBook.category}
+                    onChange={(e) => setEditingBook({ ...editingBook, category: e.target.value })}
+                  >
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Fiction">Fiction</option>
+                    <option value="Philosophy">Philosophy</option>
+                    <option value="Other">Other Category</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-group-row">
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-b-isbn">ISBN Code</label>
+                  <input
+                    type="text"
+                    id="edit-b-isbn"
+                    required
+                    value={editingBook.isbn}
+                    onChange={(e) => setEditingBook({ ...editingBook, isbn: e.target.value })}
+                    placeholder="e.g. 978-0132350884"
+                  />
+                </div>
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-b-shelf">Shelf Location</label>
+                  <input
+                    type="text"
+                    id="edit-b-shelf"
+                    required
+                    value={editingBook.shelf}
+                    onChange={(e) => setEditingBook({ ...editingBook, shelf: e.target.value })}
+                    placeholder="e.g. A-3"
+                  />
+                </div>
+              </div>
+
+              <div className="form-group-row">
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-b-qty">Quantity</label>
+                  <input
+                    type="number"
+                    id="edit-b-qty"
+                    min="1"
+                    required
+                    value={editingBook.quantity}
+                    onChange={(e) => setEditingBook({ ...editingBook, quantity: e.target.value })}
+                  />
+                </div>
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-b-avail">Available Copies</label>
+                  <input
+                    type="number"
+                    id="edit-b-avail"
+                    min="0"
+                    required
+                    value={editingBook.availablecopies}
+                    onChange={(e) => setEditingBook({ ...editingBook, availablecopies: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="modal-actions">
+                <button type="button" className="btn btn-secondary" onClick={() => { setActiveModal(null); setEditingBook(null); }}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Update Book</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
       {/* MODAL 2: REGISTER STUDENT */}
       {/* ============================================================ */}
       {activeModal === 'add-student' && (
@@ -1595,6 +1811,107 @@ const DashboardConsole = ({ token, onLogout }) => {
               <div className="modal-actions">
                 <button type="button" className="btn btn-secondary" onClick={() => setActiveModal(null)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Register Student</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* MODAL: EDIT STUDENT */}
+      {/* ============================================================ */}
+      {activeModal === 'edit-student' && editingStudent && (
+        <div className="modal-overlay">
+          <div className="modal-content animate-slide-up">
+            <div className="modal-header">
+              <h3>Edit Student Profile</h3>
+              <button className="close-modal-btn" onClick={() => { setActiveModal(null); setEditingStudent(null); }}>&times;</button>
+            </div>
+            <form onSubmit={handleEditStudent}>
+              {modalError && <div className="modal-feedback error">{modalError}</div>}
+              {modalSuccess && <div className="modal-feedback success">{modalSuccess}</div>}
+
+              <div className="form-group">
+                <label htmlFor="edit-s-name">Student Full Name</label>
+                <input
+                  type="text"
+                  id="edit-s-name"
+                  required
+                  value={editingStudent.name}
+                  onChange={(e) => setEditingStudent({ ...editingStudent, name: e.target.value })}
+                  placeholder="e.g. John Doe"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="edit-s-email">Email Address</label>
+                <input
+                  type="email"
+                  id="edit-s-email"
+                  required
+                  value={editingStudent.email}
+                  onChange={(e) => setEditingStudent({ ...editingStudent, email: e.target.value })}
+                  placeholder="e.g. johndoe@school.edu"
+                />
+              </div>
+
+              <div className="form-group-row">
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-s-phone">Phone Number</label>
+                  <input
+                    type="number"
+                    id="edit-s-phone"
+                    required
+                    value={editingStudent.phone}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, phone: e.target.value })}
+                    placeholder="10 digit mobile"
+                  />
+                </div>
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-s-admission">Admission No</label>
+                  <input
+                    type="text"
+                    id="edit-s-admission"
+                    required
+                    value={editingStudent.admissionNo}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, admissionNo: e.target.value })}
+                    placeholder="e.g. CS-2023-089"
+                  />
+                </div>
+              </div>
+
+              <div className="form-group-row">
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-s-dept">Department</label>
+                  <select
+                    id="edit-s-dept"
+                    value={editingStudent.department}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, department: e.target.value })}
+                  >
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Fiction">Fiction</option>
+                    <option value="Philosophy">Philosophy</option>
+                    <option value="Other">Other Department</option>
+                  </select>
+                </div>
+                <div className="form-group flex-1">
+                  <label htmlFor="edit-s-year">Academic Year</label>
+                  <select
+                    id="edit-s-year"
+                    value={editingStudent.year}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, year: e.target.value })}
+                  >
+                    <option value="1">First Year (1st)</option>
+                    <option value="2">Second Year (2nd)</option>
+                    <option value="3">Third Year (3rd)</option>
+                    <option value="4">Fourth Year (4th)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="modal-actions">
+                <button type="button" className="btn btn-secondary" onClick={() => { setActiveModal(null); setEditingStudent(null); }}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Update Student</button>
               </div>
             </form>
           </div>
