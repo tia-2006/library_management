@@ -1468,14 +1468,14 @@ const DashboardConsole = ({ token, onLogout }) => {
 
               <div className="form-group-row">
                 <div className="form-group flex-1">
-                  <label htmlFor="b-qty">Total Copies</label>
+                  <label htmlFor="b-qty">Quantity</label>
                   <input
                     type="number"
                     id="b-qty"
                     min="1"
                     required
                     value={bookForm.quantity}
-                    onChange={(e) => setBookForm({ ...bookForm, quantity: e.target.value, availablecopies: e.target.value })}
+                    onChange={(e) => setBookForm({ ...bookForm, quantity: e.target.value })}
                   />
                 </div>
                 <div className="form-group flex-1">
