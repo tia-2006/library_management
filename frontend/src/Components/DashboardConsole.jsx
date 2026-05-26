@@ -1354,7 +1354,7 @@ const DashboardConsole = ({ token, onLogout }) => {
                     </div>
                     <div className="settings-row">
                       <div className="lbl-col">Email ID</div>
-                      <div className="val-col">namitha@bibliotheca.org</div>
+                      <div className="val-col">namithatony06@gmail.com</div>
                     </div>
                     <div className="settings-row">
                       <div className="lbl-col">Administrative Status</div>
