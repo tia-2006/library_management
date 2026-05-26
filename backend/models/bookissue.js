@@ -3,13 +3,14 @@ const mongoose = require("mongoose");
 
 const issueSchema = new mongoose.Schema({
   studentId: {
-    type: String,
-    required: true,
-    trim: true
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Student",
+    required: true
   },
 
   bookId: {
-    type: String,
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Book",
     required: true  },
 
     issueDate: {

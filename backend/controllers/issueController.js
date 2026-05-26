@@ -15,7 +15,7 @@ exports.issueBook = async (req, res) => {
       });
     }
 
-    if (book.availableCopies < 1) {
+    if (book.availablecopies < 1) {
       return res.status(400).json({
         message: "Book not available",
       });
@@ -28,7 +28,7 @@ exports.issueBook = async (req, res) => {
       dueDate,
     });
 
-    book.availableCopies -= 1;
+    book.availablecopies -= 1;
 
     await book.save();
 
@@ -80,7 +80,7 @@ exports.returnBook = async (req, res) => {
 
     const book = await Book.findById(issue.bookId);
 
-    book.availableCopies += 1;
+    book.availablecopies += 1;
 
     await book.save();
 
