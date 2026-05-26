@@ -5,7 +5,7 @@ const Book = require("../models/book");
 // ISSUE BOOK
 exports.issueBook = async (req, res) => {
   try {
-    const { studentId, bookId, dueDate } = req.body;
+    const { studentId, bookId, dueDate, issueDate } = req.body;
 
     const book = await Book.findById(bookId);
 
@@ -24,6 +24,7 @@ exports.issueBook = async (req, res) => {
     const issue = await IssueBook.create({
       studentId,
       bookId,
+      issueDate: issueDate || new Date(),
       dueDate,
     });
 

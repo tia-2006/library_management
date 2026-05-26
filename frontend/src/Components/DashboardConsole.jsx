@@ -311,6 +311,7 @@ const DashboardConsole = ({ token, onLogout }) => {
       const payload = {
         studentId: issueForm.studentId,
         bookId: issueForm.bookId,
+        issueDate: new Date().toISOString(),
         dueDate: new Date(issueForm.dueDate).toISOString(),
       };
 
