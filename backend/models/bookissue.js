@@ -33,7 +33,7 @@ const issueSchema = new mongoose.Schema({
    status: {
     type: String,
     required: true,
-    default: "Not Returned"
+    default: "issued"
   },
 
   isActive: {
