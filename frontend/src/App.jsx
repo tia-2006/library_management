@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Login from './Components/Login';
 import ForgotPassword from './Components/ForgotPassword';
 import ResetPassword from './Components/ResetPassword';
+import DashboardConsole from './Components/DashboardConsole';
+import LandingPage from './Components/LandingPage';
 
 function App() {
   const getPageFromUrl = () => {
@@ -9,7 +11,12 @@ function App() {
     if (path.startsWith('/reset-password/')) {
       return 'reset-password';
     }
-    return 'login';
+    // Check if token exists in localStorage
+    const savedToken = localStorage.getItem('token');
+    if (savedToken) {
+      return 'dashboard';
+    }
+    return 'landing';
   };
 
   const getResetTokenFromUrl = () => {
@@ -23,6 +30,28 @@ function App() {
   const [page, setPage] = useState(getPageFromUrl());
   const [successMessage, setSuccessMessage] = useState('');
   const [resetToken, setResetToken] = useState(getResetTokenFromUrl());
+  const [token, setToken] = useState(localStorage.getItem('token') || '');
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem('token');
+    if (savedToken) {
+      setToken(savedToken);
+      setPage('dashboard');
+    }
+  }, []);
+
+  const handleLoginSuccess = (authToken) => {
+    localStorage.setItem('token', authToken);
+    setToken(authToken);
+    setPage('dashboard');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    setToken('');
+    setPage('landing');
+  };
 
   const navigateToForgot = () => {
     setSuccessMessage('');
@@ -35,12 +64,24 @@ function App() {
     setResetToken('');
   };
 
+  const navigateToLanding = () => {
+    setPage('landing');
+  };
+
   return (
     <div>
+      {page === 'landing' && (
+        <LandingPage
+          onNavigateToLogin={() => setPage(token ? 'dashboard' : 'login')}
+          isLoggedIn={!!token}
+        />
+      )}
       {page === 'login' && (
         <Login
           onNavigateToForgot={navigateToForgot}
           initialSuccessMessage={successMessage}
+          onLoginSuccess={handleLoginSuccess}
+          onBackToHome={navigateToLanding}
         />
       )}
       {page === 'forgot-password' && (
@@ -54,9 +95,16 @@ function App() {
           onBackToLogin={navigateToLogin}
         />
       )}
+      {page === 'dashboard' && (
+        <DashboardConsole
+          token={token}
+          onLogout={handleLogout}
+        />
+      )}
     </div>
   );
 }
 
 export default App;
+
 

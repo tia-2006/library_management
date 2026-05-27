@@ -5,7 +5,7 @@ const Book = require("../models/book");
 // ISSUE BOOK
 exports.issueBook = async (req, res) => {
   try {
-    const { studentId, bookId, dueDate } = req.body;
+    const { studentId, bookId, dueDate, issueDate } = req.body;
 
     const book = await Book.findById(bookId);
 
@@ -15,7 +15,7 @@ exports.issueBook = async (req, res) => {
       });
     }
 
-    if (book.availableCopies < 1) {
+    if (book.availablecopies < 1) {
       return res.status(400).json({
         message: "Book not available",
       });
@@ -24,10 +24,11 @@ exports.issueBook = async (req, res) => {
     const issue = await IssueBook.create({
       studentId,
       bookId,
+      issueDate: issueDate || new Date(),
       dueDate,
     });
 
-    book.availableCopies -= 1;
+    book.availablecopies -= 1;
 
     await book.save();
 
@@ -79,7 +80,7 @@ exports.returnBook = async (req, res) => {
 
     const book = await Book.findById(issue.bookId);
 
-    book.availableCopies += 1;
+    book.availablecopies += 1;
 
     await book.save();
 

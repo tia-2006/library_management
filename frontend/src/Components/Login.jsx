@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './Login.css';
 
-const Login = ({ onNavigateToForgot, initialSuccessMessage }) => {
+const Login = ({ onNavigateToForgot, initialSuccessMessage, onLoginSuccess, onBackToHome }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -38,6 +38,14 @@ const Login = ({ onNavigateToForgot, initialSuccessMessage }) => {
 
       if (response.ok) {
         setSuccess('Login successful!');
+        if (data.data && data.data.token) {
+          localStorage.setItem('role', data.data.role || '');
+          setTimeout(() => {
+            if (onLoginSuccess) {
+              onLoginSuccess(data.data.token);
+            }
+          }, 600); // Small delay to show the beautiful success state transition
+        }
       } else {
         setError(data.message || 'Login failed. Please check your credentials.');
       }
@@ -120,6 +128,16 @@ const Login = ({ onNavigateToForgot, initialSuccessMessage }) => {
           <button type="submit" className="login-button" disabled={isLoading}>
             {isLoading ? 'Signing In...' : 'Sign In'}
           </button>
+
+          {onBackToHome && (
+            <button 
+              type="button" 
+              className="back-to-home-btn"
+              onClick={onBackToHome}
+            >
+              ← Back to Homepage
+            </button>
+          )}
         </form>
       </div>
     </div>
