@@ -27,8 +27,7 @@ const issueSchema = new mongoose.Schema({
 
   fine: {
     type: Number,
-    required: true,
-    default: 0
+    required: false
   },
 
    status: {

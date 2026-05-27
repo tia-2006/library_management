@@ -21,7 +21,7 @@ exports.getDashboard = async (req, res) => {
       {
         $group: {
           _id: null,
-          totalFine: { $sum: "$fine" },
+          totalFine: { $sum: { $ifNull: ["$fine", 0] } },
         },
       },
     ]);

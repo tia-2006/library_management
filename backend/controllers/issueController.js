@@ -63,17 +63,14 @@ exports.returnBook = async (req, res) => {
     issue.returnDate = returnDate;
     issue.status = "returned";
 
-    // FINE CALCULATION
+    // FINE CALCULATION - set fine only when returning
     const dueDate = new Date(issue.dueDate);
 
     if (returnDate > dueDate) {
-
-      const lateDays =
-        Math.ceil(
-          (returnDate - dueDate) / (1000 * 60 * 60 * 24)
-        );
-
+      const lateDays = Math.ceil((returnDate - dueDate) / (1000 * 60 * 60 * 24));
       issue.fine = lateDays * 10;
+    } else {
+      issue.fine = 0;
     }
 
     await issue.save();
