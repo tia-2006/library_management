@@ -565,6 +565,32 @@ const DashboardConsole = ({ token, onLogout }) => {
     return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
   };
 
+  const getStudentOverdueStats = (studentId) => {
+    const today = new Date();
+    let overdueCount = 0;
+    let totalFine = 0;
+
+    transactions.forEach(t => {
+      const tStudentId = t.studentId?._id || t.studentId;
+      if (tStudentId === studentId) {
+        const isReturned = t.status === 'returned' || t.status === 'Returned';
+        if (!isReturned) {
+          const isOverdue = new Date(t.dueDate) < today;
+          if (isOverdue) {
+            overdueCount++;
+            const diffTime = today - new Date(t.dueDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            totalFine += diffDays * 10;
+          }
+        } else {
+          totalFine += t.fine || 0;
+        }
+      }
+    });
+
+    return { overdueCount, totalFine };
+  };
+
   return (
     <div className="dashboard-container">
       {/* SIDEBAR BACKDROP */}
@@ -1275,49 +1301,66 @@ const DashboardConsole = ({ token, onLogout }) => {
                         <th>Phone</th>
                         <th>Department</th>
                         <th>Year</th>
+                        <th>Overdue Books</th>
+                        <th>Fines</th>
                         <th>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {getFilteredStudents().map((s) => (
-                        <tr key={s._id}>
-                          <td className="tx-id font-bold">{s.admissionNo}</td>
-                          <td className="student-profile-cell">
-                            <div className="student-avatar-initials">
-                              {s.name ? s.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'ST'}
-                            </div>
-                            <span className="student-name-text">{s.name}</span>
-                          </td>
-                          <td>{s.email}</td>
-                          <td>{s.phone}</td>
-                          <td>
-                            <span className="dept-pill">{s.department}</span>
-                          </td>
-                          <td>Year {s.year}</td>
-                          <td className="bm-actions-cell">
-                            <button className="bm-action-btn bm-action-edit" title="Edit" onClick={() => {
-                              setEditingStudent({
-                                _id: s._id,
-                                name: s.name || '',
-                                email: s.email || '',
-                                phone: s.phone || '',
-                                department: s.department || 'Computer Science',
-                                year: s.year || 1,
-                                admissionNo: s.admissionNo || '',
-                              });
-                              setActiveModal('edit-student');
-                            }}>
-                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
-                            </button>
-                            <button className="bm-action-btn bm-action-delete" title="Remove" onClick={() => deleteStudent(s._id)}>
-                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                      {getFilteredStudents().map((s) => {
+                        const { overdueCount, totalFine } = getStudentOverdueStats(s._id);
+                        return (
+                          <tr key={s._id}>
+                            <td className="tx-id font-bold">{s.admissionNo}</td>
+                            <td className="student-profile-cell">
+                              <div className="student-avatar-initials">
+                                {s.name ? s.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'ST'}
+                              </div>
+                              <span className="student-name-text">{s.name}</span>
+                            </td>
+                            <td>{s.email}</td>
+                            <td>{s.phone}</td>
+                            <td>
+                              <span className="dept-pill">{s.department}</span>
+                            </td>
+                            <td>Year {s.year}</td>
+                            <td>
+                              {overdueCount > 0 ? (
+                                <span className="status-badge overdue font-bold" style={{ backgroundColor: 'rgba(239, 68, 68, 0.08)', color: '#ef4444', padding: '4px 8px', borderRadius: '4px', display: 'inline-block' }}>
+                                  {overdueCount} Overdue
+                                </span>
+                              ) : (
+                                <span style={{ color: '#10b981', fontWeight: 600 }}>None</span>
+                              )}
+                            </td>
+                            <td className={totalFine > 0 ? 'text-red font-bold' : ''}>
+                              {totalFine > 0 ? `₹${totalFine}` : 'None'}
+                            </td>
+                            <td className="bm-actions-cell">
+                              <button className="bm-action-btn bm-action-edit" title="Edit" onClick={() => {
+                                setEditingStudent({
+                                  _id: s._id,
+                                  name: s.name || '',
+                                  email: s.email || '',
+                                  phone: s.phone || '',
+                                  department: s.department || 'Computer Science',
+                                  year: s.year || 1,
+                                  admissionNo: s.admissionNo || '',
+                                });
+                                setActiveModal('edit-student');
+                              }}>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+                              </button>
+                              <button className="bm-action-btn bm-action-delete" title="Remove" onClick={() => deleteStudent(s._id)}>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
                       {getFilteredStudents().length === 0 && (
                         <tr>
-                          <td colSpan="7" className="text-center py-6 text-slate-400">
+                          <td colSpan="9" className="text-center py-6 text-slate-400">
                             No registered students found matching query.
                           </td>
                         </tr>
@@ -1367,6 +1410,13 @@ const DashboardConsole = ({ token, onLogout }) => {
                         const today = new Date();
                         const isPastDue = new Date(t.dueDate) < today && !isReturned;
 
+                        let displayFine = t.fine || 0;
+                        if (!isReturned && isPastDue) {
+                          const diffTime = today - new Date(t.dueDate);
+                          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                          displayFine = diffDays * 10;
+                        }
+
                         return (
                           <tr key={t._id}>
                             <td className="tx-id">{t._id}</td>
@@ -1379,8 +1429,8 @@ const DashboardConsole = ({ token, onLogout }) => {
                               {formatDate(t.dueDate)}
                             </td>
                             <td>{isReturned ? formatDate(t.returnDate) : '-'}</td>
-                            <td className={t.fine > 0 ? 'text-red font-bold' : ''}>
-                              {t.fine > 0 ? `₹${t.fine}` : 'None'}
+                            <td className={displayFine > 0 ? 'text-red font-bold' : ''}>
+                              {displayFine > 0 ? `₹${displayFine}` : 'None'}
                             </td>
                             <td>
                               <span className={`status-badge ${t.status ? t.status.toLowerCase() : 'issued'} ${isPastDue ? 'overdue' : ''}`}>
@@ -1949,69 +1999,80 @@ const DashboardConsole = ({ token, onLogout }) => {
       {/* ============================================================ */}
       {/* MODAL 3: ISSUE BOOK */}
       {/* ============================================================ */}
-      {activeModal === 'issue-book' && (
-        <div className="modal-overlay">
-          <div className="modal-content animate-slide-up">
-            <div className="modal-header">
-              <h3>Issue Book Transaction</h3>
-              <button className="close-modal-btn" onClick={() => setActiveModal(null)}>&times;</button>
+      {activeModal === 'issue-book' && (() => {
+        const selectedStudentStats = issueForm.studentId ? getStudentOverdueStats(issueForm.studentId) : null;
+        const isOverdueBlocked = selectedStudentStats && selectedStudentStats.overdueCount > 0;
+
+        return (
+          <div className="modal-overlay">
+            <div className="modal-content animate-slide-up">
+              <div className="modal-header">
+                <h3>Issue Book Transaction</h3>
+                <button className="close-modal-btn" onClick={() => setActiveModal(null)}>&times;</button>
+              </div>
+              <form onSubmit={handleIssueBook}>
+                {modalError && <div className="modal-feedback error">{modalError}</div>}
+                {modalSuccess && <div className="modal-feedback success">{modalSuccess}</div>}
+
+                {isOverdueBlocked && (
+                  <div className="modal-feedback error" style={{ marginBottom: '15px' }}>
+                    ⚠️ Student has {selectedStudentStats.overdueCount} overdue book(s) and ₹{selectedStudentStats.totalFine} in outstanding fines. Borrowing is blocked.
+                  </div>
+                )}
+
+                <div className="form-group">
+                  <label htmlFor="i-student">Select Student Recipient</label>
+                  <select
+                    id="i-student"
+                    required
+                    value={issueForm.studentId}
+                    onChange={(e) => setIssueForm({ ...issueForm, studentId: e.target.value })}
+                  >
+                    <option value="">-- Choose Student --</option>
+                    {students.map(s => (
+                      <option key={s._id} value={s._id}>{s.name} ({s.admissionNo})</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="i-book">Select Book to Issue</label>
+                  <select
+                    id="i-book"
+                    required
+                    value={issueForm.bookId}
+                    onChange={(e) => setIssueForm({ ...issueForm, bookId: e.target.value })}
+                  >
+                    <option value="">-- Choose Book --</option>
+                    {books.map(b => (
+                      <option key={b._id} value={b._id} disabled={(b.availablecopies || b.availableCopies || 0) < 1}>
+                        {b.title} {(b.availablecopies || b.availableCopies || 0) < 1 ? '[OUT OF STOCK]' : `[Shelf: ${b.shelf}]`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="i-duedate">Due Date</label>
+                  <input
+                    type="date"
+                    id="i-duedate"
+                    required
+                    min={new Date().toISOString().split('T')[0]}
+                    value={issueForm.dueDate}
+                    onChange={(e) => setIssueForm({ ...issueForm, dueDate: e.target.value })}
+                  />
+                </div>
+
+                <div className="modal-actions">
+                  <button type="button" className="btn btn-secondary" onClick={() => setActiveModal(null)}>Cancel</button>
+                  <button type="submit" className="btn btn-primary" disabled={isOverdueBlocked}>Complete Checkout</button>
+                </div>
+              </form>
             </div>
-            <form onSubmit={handleIssueBook}>
-              {modalError && <div className="modal-feedback error">{modalError}</div>}
-              {modalSuccess && <div className="modal-feedback success">{modalSuccess}</div>}
-
-              <div className="form-group">
-                <label htmlFor="i-student">Select Student Recipient</label>
-                <select
-                  id="i-student"
-                  required
-                  value={issueForm.studentId}
-                  onChange={(e) => setIssueForm({ ...issueForm, studentId: e.target.value })}
-                >
-                  <option value="">-- Choose Student --</option>
-                  {students.map(s => (
-                    <option key={s._id} value={s._id}>{s.name} ({s.admissionNo})</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="i-book">Select Book to Issue</label>
-                <select
-                  id="i-book"
-                  required
-                  value={issueForm.bookId}
-                  onChange={(e) => setIssueForm({ ...issueForm, bookId: e.target.value })}
-                >
-                  <option value="">-- Choose Book --</option>
-                  {books.map(b => (
-                    <option key={b._id} value={b._id} disabled={(b.availablecopies || b.availableCopies || 0) < 1}>
-                      {b.title} {(b.availablecopies || b.availableCopies || 0) < 1 ? '[OUT OF STOCK]' : `[Shelf: ${b.shelf}]`}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="i-duedate">Due Date</label>
-                <input
-                  type="date"
-                  id="i-duedate"
-                  required
-                  min={new Date().toISOString().split('T')[0]}
-                  value={issueForm.dueDate}
-                  onChange={(e) => setIssueForm({ ...issueForm, dueDate: e.target.value })}
-                />
-              </div>
-
-              <div className="modal-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => setActiveModal(null)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">Complete Checkout</button>
-              </div>
-            </form>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

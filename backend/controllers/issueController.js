@@ -1,11 +1,26 @@
 const IssueBook = require("../models/bookissue");
 const Book = require("../models/book");
+const { calculateFine } = require("../utils/fine");
 
 
 // ISSUE BOOK
 exports.issueBook = async (req, res) => {
   try {
     const { studentId, bookId, dueDate, issueDate } = req.body;
+
+    // Check if student has overdue books
+    const overdueBooks = await IssueBook.find({
+      studentId,
+      status: "issued",
+      dueDate: { $lt: new Date() }
+    });
+
+    if (overdueBooks.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot issue book: Student has ${overdueBooks.length} overdue book(s) and must return them first.`
+      });
+    }
 
     const book = await Book.findById(bookId);
 
@@ -64,14 +79,7 @@ exports.returnBook = async (req, res) => {
     issue.status = "returned";
 
     // FINE CALCULATION - set fine only when returning
-    const dueDate = new Date(issue.dueDate);
-
-    if (returnDate > dueDate) {
-      const lateDays = Math.ceil((returnDate - dueDate) / (1000 * 60 * 60 * 24));
-      issue.fine = lateDays * 10;
-    } else {
-      issue.fine = 0;
-    }
+    issue.fine = calculateFine(issue.dueDate, returnDate);
 
     await issue.save();
 
