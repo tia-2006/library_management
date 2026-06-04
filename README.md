@@ -38,6 +38,7 @@ Settings
 System configuration
 User preferences
 Library information management
+
 🛠️ Tech Stack
 Frontend
 React.js
@@ -56,6 +57,7 @@ Tools
 Git
 GitHub
 VS Code
+
 📂 Project Structure
 library_management/
 │
@@ -80,6 +82,7 @@ library_management/
 │   └── package.json
 │
 └── README.md
+
 🚀 Installation
 Clone Repository
 git clone https://github.com/your-username/library_management.git
